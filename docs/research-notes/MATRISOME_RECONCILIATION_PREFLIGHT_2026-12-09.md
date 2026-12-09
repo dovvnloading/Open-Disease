@@ -61,3 +61,23 @@ A [draft protocol](../research-plans/MATRISOME_RECONCILIATION_DRAFT_2026-12-09.m
 ## 5. Source retrieval and limits
 
 Checked 2026-12-09: Cook's journal article/Figure 4B (accessible text), Krikun and Alkhateeb v1 abstract and posting date (indexed primary-source text; direct full-text, supplementary-material and PDF requests unsuccessful), Cui's methods/Table 1, Devesa-Peiro's methods/discussion, the two review articles' indexed text and targeted full-page term search, GEO series-level counts and rounded sizes, GEO disclaimer and affxparser/doppelgangR package descriptions. Search strings included the exact preprint DOI/title with “supplementary”, “GSE6364”, “full text”, and “code”; “GSE4888 GSE6364 duplicate 15”; “Guidelines for biomarker discovery in endometrium duplicated arrays”; exact review DOI/PMID and Cook/Huang terms; and CEL format/parser queries. This was a bounded preflight search, not a systematic review or a complete record of all literature. The project outputs and scripts were read at [workflow branch commit](https://github.com/dovvnloading/Open-Disease/tree/24ef0fee4e5cbc89aa2613689bfdbffddb82b35c); no independent biological experiment, source-file checksum, raw-data rerun or peer review is represented. Dates refer to reports as posted, not adjudicated priority.
+
+## 6. Executed synthetic feasibility check and stop decision
+
+2026-12-09 continuation: direct requests to the full-text, supplementary-material and preprint API routes again failed. The execution sandbox also failed DNS resolution for those public sources. The versioned abstract remained accessible through indexed primary-source text; no new full methods or supplement was obtained. Do not repeatedly retry the same retrieval paths unless new access evidence appears.
+
+A narrowly scoped, offline [pair comparator](../../scripts/compare_cel_grids.py) was implemented for complete legacy text-v3 and XDA-v4 mean-intensity grids. It compares decompressed file bytes directly, canonicalizes finite means to little-endian binary32 with signed zero normalized, checks complete unique text coordinates and expected dimensions and rejects unsupported/truncated XDA payloads. It does not identify the platform itself, verify masks/outliers or parse Calvin; caller must establish the same verified platform and an approved design. It emits no individual identifiers, hashes or intensities. It is not an archive census or proof of donor identity.
+
+Actual run on synthetic, nonhuman files only (Python and pytest available in the execution sandbox):
+    
+    python -m pytest -q tests/test_compare_cel_grids.py
+
+11 tests passed. Equivalent text and XDA representations had different decompressed bytes but identical complete represented means. A pair agreeing at the first 100 cells differed at a later cell. Different gzip encodings of identical decompressed bytes correctly matched, shuffled text rows were put in canonical coordinate order, signed zero was handled, and malformed/unsupported inputs failed closed. A separate local check using installed Biopython 1.86's CEL parser on valid synthetic rectangular text and XDA fixtures also agreed on all 110 known coordinate values in each representation. This is a software fixture cross-check, not independent verification of human arrays. The optional Biopython check is recorded as a test; its dependency is not required by the existing CI environment. affxparser/R was not installed in the sandbox and has not been tested here.
+
+After a separate design approval and actual verified local file acquisition, the smallest next real comparison is:
+
+    python scripts/compare_cel_grids.py data/private/LEFT.CEL.gz data/private/RIGHT.CEL.gz --cols 1164 --rows 1164
+
+Use only a verified same-platform candidate from the actual split and keep pair-specific output local. Compare with an independently implemented complete parser on the actual files and respect the approved cumulative byte budget. This command alone is not the complete study and does not authorize fetching or analyzing files. No candidate was evaluated against new human-data outcomes in this session.
+
+**Disposition at preflight: blocked, not done.** Full independent preprint materials, actual authorized local inputs/complete-parser feasibility and separate design approval are missing. Stop here; do not prepare a novelty manuscript, open more classifier-infrastructure tasks, repeat the same source search, or fabricate a review. Reopen only when the task's explicit conditions are met, or choose a different flagship by an operator decision. A genuine full-grid-only match would still require a demonstration of incremental scientific value beyond the preprint, not just a numerical difference.

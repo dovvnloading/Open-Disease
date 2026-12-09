@@ -30,6 +30,8 @@ The analysis is a finite census, not a sampling-based test. Evaluate the 6,623 p
 
 ## Stage 2: independent implementation and controls
 
+A limited synthetic-tested pair comparator is now available in `scripts/compare_cel_grids.py` for text v3 and XDA v4. It is not a replacement for a verified independent complete parser, platform/partition preflight, Calvin support where required, or the full census. The task is blocked pending the conditions in the preflight report; this draft is not approved.
+
 Prefer established `affxparser::readCel` with `readHeader`, `readXY`, `readIntensities` and (if supported) ancillary fields for independent parsing; verify the actual returned coordinate convention, dimensions and canonical ordering against primary format specifications. Pin package version and commands in the protocol after local synthetic/nonhuman fixture preflight. Record which complete parser is primary and which genuinely independent complete parser/check is available before analysis; if none exists, the proposed full-grid novelty claim cannot advance. Do not implement an unbounded file-format library just to rescue the project. Keep code and fixtures separate from human input. Use the existing project's independently implemented text/XDA/Calvin prefix parser to screen, and an independent complete-coordinate extraction/check for every complete-grid candidate; do not claim independent verification if two implementations simply reuse the same parser output. If full independent parsing is unavailable, label the affected G evidence unverified and do not advance that claim.
 
 Synthetic or legally redistributable nonhuman format fixtures must cover at least:
