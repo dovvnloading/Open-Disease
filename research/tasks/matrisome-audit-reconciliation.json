@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "id": "matrisome-audit-reconciliation",
+  "title": "Reconcile physical scan audit with independent classifier reassessment",
+  "program": "endometriosis",
+  "priority": "P0",
+  "status": "ready",
+  "issue_url": "https://github.com/dovvnloading/Open-Disease/issues/45",
+  "question": "What verifiable methodological evidence does Open-Disease add beyond the independent November 17 preprint on the same published classifier?",
+  "scope": "Reconcile public articles, released code, aggregate results and permitted raw CEL measurements. No patient identity linkage, new clinical claims or assumption of priority. Published outcomes are already known; this is retrospective audit work.",
+  "dependencies": [
+    "matrisome-ranking-uncertainty"
+  ],
+  "sources": [
+    "https://doi.org/10.1007/s43032-023-01359-w",
+    "https://doi.org/10.64898/2026.11.15.26368137",
+    "https://www.medrxiv.org/content/10.64898/2026.11.15.26368137v1",
+    "https://github.com/fogg-lab/characterizing-ecm-transcriptome-of-endometriosis/tree/df538583652d3359d71959437837ea3e0d1195e6",
+    "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE4888",
+    "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE51981",
+    "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE29981",
+    "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE6364"
+  ],
+  "novelty": {
+    "prior_work": "Cook et al. (online October 3, 2023) reported 100% on 37 nominal test arrays. The November 15 Open-Disease report claims 34 physical scan matches using instrument headers and the first 100 cells, plus a static outcome-informed preprocessing trace. Krikun and Alkhateeb's medRxiv v1 abstract (posted November 17, 2026) reports 26 of 37 decompressed CEL file SHA-256 matches and interventions changing supplied test labels. These are different evidence definitions, not necessarily nested sets or separate biological cohorts. Full preprint methods and supplements still require inspection.",
+    "contribution": "Reconcile the actual partitions and per-method set membership privately; quantify verified additional physical measurements, ambiguities, and any genuinely different tested method or methodological consequence beyond the preprint. A count difference alone does not establish novelty.",
+    "falsifier": "If both audits establish the same measurement overlap under comparable definitions and Open-Disease adds no consequential verified result or reusable method, retire the standalone novelty claim and cite the independent study.",
+    "evidence": [
+      {
+        "study_id": "Fogg-matrisome-split",
+        "source": "https://doi.org/10.1007/s43032-023-01359-w",
+        "use": "reused"
+      },
+      {
+        "study_id": "krikun-alkhateeb-2026-classifier-audit",
+        "source": "https://doi.org/10.64898/2026.11.15.26368137",
+        "use": "new"
+      },
+      {
+        "study_id": "GSE4888",
+        "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE4888",
+        "use": "reused"
+      },
+      {
+        "study_id": "GSE51981",
+        "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE51981",
+        "use": "reused"
+      },
+      {
+        "study_id": "GSE29981",
+        "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE29981",
+        "use": "reused"
+      },
+      {
+        "study_id": "GSE6364",
+        "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE6364",
+        "use": "reused"
+      }
+    ],
+    "reuse_reason": "Only the exact published partitions, source CEL measurements and workflow can establish whether differing match definitions change the inference; no independent donor replication is claimed."
+  },
+  "contribution_plan": {
+    "track": "evidence-integrity",
+    "beneficiary": "Researchers designing or reviewing endometriosis molecular classifiers and public-data validation",
+    "decision": "Advance a distinct methods contribution only if it changes interpretation, provides independently confirmed additional measurement evidence, or offers a tested reusable detection method beyond the preprint; otherwise revise or retire the standalone claim.",
+    "primary_endpoint": "Among the original 37 nominal test scans, count decompressed-file byte identity, header-plus-prefix candidates, complete ordered intensity-grid matches under a prespecified representation rule, overlaps between those sets and unassessable scans; separate actual from nominal training rows (179) and label-informed preprocessing. If private set membership cannot be recovered, report set intersection bounds only, not a claimed additional count.",
+    "feasibility": "Use pinned project outputs, exact authors' release and versioned preprint first; if rights, provenance, formats or download limits prevent full comparison, preserve a bounded result without inventing matches.",
+    "artifact": "Citable-ready reconciliation report, aggregate match counts by method, versioned source receipts, verification commands/tests and separate skeptical review.",
+    "review_plan": "An agent or operator who did not implement the analysis checks definitions, independently recomputes match counts where feasible, challenges false matches and distinguishes measurement overlap from patient independence; document inability to rerun.",
+    "stop_rule": "One bounded reconciliation within the stated budget. If the needed primary source, raw measurement access, method comparability or novelty is absent, document the precise unresolved subset and recommend narrowing, retirement or inconclusive status; do not spend more or train another classifier without a new reviewed decision."
+  },
+  "steps": [
+    "Pin the original paper, exact published code revision, November 15 report and the preprint v1 URL and any newer version/correction, with accessible supplements and any linked code/checklist/tool. Record dated searches, access status, licenses and exact source locators; an abstract is not a substitute for full methods. Do not infer priority or misconduct.",
+    "Reconstruct actual train/test membership and all denominators for each audit from permitted primary sources. Count unique test scans separately from matching pairs. Compare decompressed SHA-256, instrument header/grid and decoded intensity methods. Build any permitted matching crosswalk only locally in ignored storage; never publish it. Do not infer an eight-scan increment from 34 minus 26 without verified set membership.",
+    "Before acquiring or opening additional measurement cells, record known outputs, byte-transfer estimates and frozen comparison rules. Compare existing aggregates first. For disputed candidate matches within budget, decode the complete ordered intensity grids, verify dimensions/coordinate order, explicitly define common numerical representation and treatment of masks/flags and format precision; report mismatches and unsupported formats. Include deliberate nonmatches, format conversions, truncated files and ambiguous mappings in tests. A separate implementation should verify the comparison where feasible.",
+    "Keep exact file identity, complete matching measured intensities, candidate overlap from headers/prefixes, suspected specimen reuse and unknown donor independence separate. If the full preprint or per-scan membership is inaccessible, bound the intersection (only if the same universe is verified) and state what remains unknown. Report the preprint's label-intervention results separately from the project's static code trace; do not imply historical execution or repaired performance.",
+    "Compare against the full preprint, its related methods/tools, prior duplicate-detection approaches and recent diagnostic systematic reviews before asserting a distinct contribution. Produce one scoped decision package and separate review. If the only delta is an unverified count or generic recommendation, do not advance."
+  ],
+  "deliverables": [
+    "Versioned source and method comparison with aggregate counts, uncertainty, inclusion denominators and exact reproduction commands.",
+    "Public-safe report under docs/research-notes/ and critical review under docs/research-reviews/; claim-level citations and a completion decision. Draft manuscript only if incremental contribution survives review."
+  ],
+  "acceptance": [
+    "Account for all 37 reported test rows or state the exact unassessable subset and reason; distinguish file identity, physical measurements and independent donors.",
+    "Check all important preprint assertions from the accessible version and supplements before describing overlap in conclusions; label incomplete comparisons.",
+    "Report verified match counts and denominators by method and intersection if ascertainable; otherwise report valid bounds/unknowns. Show verification controls and exact comparison rules. No unsupported priority, misconduct, donor independence, additional-match count or clinical performance claim.",
+    "A separate review records scope, verification status and unresolved objections. Advance only an independently checkable consequential delta; otherwise revise, retire or record inconclusive."
+  ],
+  "budget": {
+    "max_runtime_minutes": 180,
+    "max_ram_gb": 4,
+    "network": "public-opt-in",
+    "max_download_mb": 1000
+  }
+}

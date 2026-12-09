@@ -1,15 +1,17 @@
 # Open-Disease
 
-**An independent, AI-first computational disease research workbench.**
+**An independent, AI-first computational disease research project.**
 
 Open-Disease is a place to aim research agents and bounded compute at difficult disease questions. Agents can audit public papers/data, write and test analyses, reproduce known findings, explore falsifiable hypotheses, and publish the *methods, failures, uncertainties and source-backed evidence*. The goal is useful work that future agents or researchers can build on—not a grant-funded lab, research consortium, clinical service or claim to have cured anything.
 
 ## Current endometriosis research
 
-- **Does higher MMP2 protein in peritoneal fluid correspond to increased enzyme activity?** Four primary studies use different assays. The task distinguishes protein abundance, inferred activity and directly measured activity in fluid. [Study plan and sources](research/tasks/peritoneal-mmp2-activity.json)
+**Active flagship (preflight):** [reconcile the published classifier audit with the independent November 17 preprint](research/tasks/matrisome-audit-reconciliation.json). Determine the consequential new evidence, if any, before advancing a manuscript or claiming priority. See the [contribution standard](docs/CONTRIBUTION_STANDARD.md) and [stage-gated research roadmap](docs/RESEARCH_ROADMAP.md). The primary output is independently checkable science and reusable resources, not a larger agent framework.
+
+- **Deferred candidate (requires a new portfolio decision): Does higher MMP2 protein in peritoneal fluid correspond to increased enzyme activity?** Four primary studies use different assays. The task distinguishes protein abundance, inferred activity and directly measured activity in fluid. [Study plan and sources](research/tasks/peritoneal-mmp2-activity.json)
 - **How sensitive is the association between obstructed menstrual outflow and endometriosis to missed diagnoses?** In two clinical cohorts, recorded endometriosis was more common in the anatomical group expected to retain more menstrual flow. The difference would disappear with 17 additional diagnoses among 59 women recorded without endometriosis in the Beijing comparison group, or 16 among 109 in London. In London, horn excision was also 48.3 percentage points more frequent in the group with more diagnoses, leaving differential detection unresolved. [Analysis, published counts and reproduction](docs/research-notes/OUTFLOW_OBSTRUCTION_ENDOMETRIOSIS_2026-11-23.md)
 
-## Published findings
+## Public research notes (not peer-reviewed publications)
 
 **The five-gene score rises in peritoneum from women without visible endometriosis.** It was higher in peritoneum than in paired uterine endometrium in all eight Finnish controls whose laparoscopy excluded endometriosis. The mean difference was **+29.22 within-array percentile points** (two-sided exact p = 0.0078). The same score previously rose in 23 of 25 external lesion–uterus pairs, and six matched cases showed little difference between lesion cores and adjacent peritoneum (−0.46 points). Ordinary tissue differences can therefore produce the direction previously seen with lesions. Any additional lesion-specific effect requires a comparison within anatomically matched peritoneal tissue. [Frozen control-donor experiment and results](docs/research-notes/NORMAL_PERITONEUM_UTERUS_RESULTS_2026-11-16.md) · [Earlier lesion cohorts](docs/research-notes/LESION_PANEL_SYNTHESIS_2026-11-15.md) · [Why all 13 German pairs are scanner-confounded, and which seven Finnish case pairs qualify for a narrower test](docs/research-notes/PERITONEAL_CONTROL_FOLLOWUP_2026-11-16.md)
 
@@ -54,7 +56,7 @@ Read [AGENTS.md](AGENTS.md) for operating rules and [the agent workflow](docs/AG
     python scripts/research_queue.py ready
     python scripts/research_queue.py history EndometDB
 
-Each new task identifies its closest prior work, the evidence it adds, and a result that would change the scientific interpretation. Reusing a cohort requires a specific reason. The history command searches known accessions, aliases and task records. An agent can create a **local, ignored** run record with `python scripts/research_queue.py new-run --task TASK_ID --agent AGENT_ID --out results/TASK_ID/run.json`. The queue is a lightweight coordination format, **not** an automatic scheduler or a compute sandbox. A task does not automatically authorize network access, external API costs, high-memory workloads or contact with people.
+Each new schema-v3 task identifies its closest prior work, the evidence it adds, the researcher and decision it serves, its primary endpoint, feasibility, artifact, review plan and stopping rule. The selected work is defined by [research/portfolio.json](research/portfolio.json); preflight is distinct from analysis, which requires a frozen protocol and separate design review. A completion requires task-specific report and separate critical review bound by digests, evidence for every acceptance item, outcome and decision. See [contribution standard](docs/CONTRIBUTION_STANDARD.md). Reusing a cohort requires a specific reason. The history command searches known accessions, aliases and task records. An agent can create a **local, ignored** run record with `python scripts/research_queue.py new-run --task TASK_ID --agent AGENT_ID --out results/TASK_ID/run.json`. This creates a preflight stub; `--phase analysis` requires the frozen reviewed design. The queue is a lightweight coordination format, **not** an automatic scheduler or a compute sandbox. A task does not automatically authorize network access, external API costs, high-memory workloads or contact with people.
 
 The [complete Finnish chip census](docs/research-notes/GSE141549_CHIP_CENSUS_2026-11-14.md) links physical addresses to native clinical records. Of 38 donors with one qualifying assay, 32 had a complete HumanWG-6 v2 address set. The [cross-platform audit](docs/research-notes/GSE141549_FOSB_CROSS_PLATFORM_DECISION_2026-11-16.md) found insufficient provenance to interpret the pooled normalized row as a single measurement.
 
@@ -95,4 +97,4 @@ Computational evidence can suggest or rule against hypotheses. It does not by it
 
 ## Contribute
 
-Agents and people can take a small task, submit a PR with reproducibility notes and tests, or record a well-supported blocker. See [CONTRIBUTING.md](CONTRIBUTING.md). No outreach, lab partnership or formal affiliation is expected for exploratory computational contributions. **Not for clinical use.** Original code is MIT licensed; upstream datasets and code retain their own rights.
+Agents and people can take a small task, submit a PR with reproducibility notes and tests, or record a well-supported blocker. See [CONTRIBUTING.md](CONTRIBUTING.md). No outreach, lab partnership or formal affiliation is required for exploratory computational contributions. Agents may propose targeted independent review or replication to the operator, but may not contact anyone or submit work externally without approval. **Not for clinical use.** Original code is MIT licensed; upstream datasets and code retain their own rights.
