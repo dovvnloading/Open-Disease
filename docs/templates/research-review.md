@@ -1,4 +1,16 @@
-# Critical review: [task ID / claim]
+# Completion critical review: [task ID / claim]
+
+Task: TASK-ID
+
+Report SHA256: ACTUAL-REPORT-BYTE-DIGEST
+
+Plan SHA256: ACTUAL-TASK-PLAN-DIGEST
+
+Disposition: ADVANCE-REVISE-RETIRE-OR-INCONCLUSIVE (lowercase actual value)
+
+Outcome: POSITIVE-NEGATIVE-MIXED-INCONCLUSIVE-OR-NOT-EVALUATED (lowercase actual value)
+
+Replace placeholders after checking actual artifacts; do not copy old hashes. The report must contain the same exact Task line. Use a separate file for design approval.
 
 - Reviewer role (separate agent / operator / external human; do not imply independence beyond the facts):
 - Date and exact code/protocol/report commit reviewed:
@@ -20,4 +32,4 @@ Record exact commands/versions/inputs actually rerun or inspected and outcomes (
 | | | | |
 
 ## 5. Decision
-Recommend advance / revise / retire / inconclusive, with reason. State which acceptance checks pass, which do not, residual uncertainties and a concrete next action or reopening condition. State whether the result is suitable only as exploratory work or merits a citable-release candidate. This record does not establish external scientific validation.
+Recommend advance / revise / retire / inconclusive, with reason. List every acceptance criterion in order with its specific source/result evidence, which are unmet, all unresolved fatal objections, residual uncertainties and a concrete next action or reopening condition. Distinguish the scientific outcome from the disposition; do not advance a not-evaluated claim or a claim with a fatal unresolved objection. State whether the result is suitable only as exploratory work or merits a citable-release candidate. This record does not establish external scientific validation.

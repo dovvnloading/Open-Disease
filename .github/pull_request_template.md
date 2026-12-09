@@ -4,7 +4,7 @@ Task ID / issue:
 Track / flagship milestone:
 Closest published and project work (with links):
 Researcher/use case and decision this result changes:
-Frozen protocol commit, primary endpoint, and any retrospective amendments:
+Frozen protocol commit, design-review link and task/plan hashes, primary endpoint, known outcomes and any retrospective amendments:
 
 For research PRs, link the contribution plan, evidence inputs, independence checks and justified reuse. For software-only changes, identify the concrete bug or evidentiary bottleneck; mark research-only fields not applicable.
 
@@ -27,9 +27,11 @@ What was not established? Identify the next discriminating observation.
 
 ## Review and disposition
 
-Separate critical-review record (reviewer role, scope, actual reruns, objections, responses):
+Separate critical-review record (reviewer role, scope, actual reruns, objections, responses, report and plan digests):
+Scientific outcome: positive / negative / mixed / inconclusive / not-evaluated:
 Disposition: advance / revise / retire / inconclusive:
-Reason, acceptance checks passed/not met, and remaining blocker:
+Reason, evidence for each acceptance item in order, unmet criteria, unresolved fatal objections and reopening condition:
+Operator-approved portfolio decision if changing selection:
 Completion PR link and v3 completion fields (if marking done):
 Release status: internal report / citable-release candidate / externally reviewed or submitted (with evidence):
 

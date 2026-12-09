@@ -553,7 +553,7 @@ def test_blocked_and_deferred_require_explicit_reasons(tmp_path):
 def test_portfolio_does_not_autopromote_or_allow_unselected_work(tmp_path):
     first, second = task(), task("second")
     second["priority"] = "P1"
-    path = tmp_path / "portfolio.json"
+    path = research_queue.ROOT / "portfolio.json"
     path.write_text(json.dumps({"active_program": "test", "flagship": "toy-one", "supporting_tasks": []}))
     for record in (first, second):
         write(tmp_path, record)
