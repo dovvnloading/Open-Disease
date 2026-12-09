@@ -1,6 +1,7 @@
 """Task orchestration tests use only toy records; no data or network."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from copy import deepcopy
@@ -19,7 +20,7 @@ def history(tmp_path, monkeypatch):
     report = repo / "docs" / "previous.md"
     report.parent.mkdir(parents=True)
     report.write_text("Prior analysis")
-    for directory in ("research-notes", "research-reviews"):
+    for directory in ("research-notes", "research-reviews", "research-plans"):
         folder = repo / "docs" / directory
         folder.mkdir()
         (folder / "toy.md").write_text("Toy result or review")
@@ -124,6 +125,9 @@ def test_new_run_creates_unpublished_provenance_stub(tmp_path, monkeypatch):
     assert saved["clinical_use"] is False
     assert saved["novelty"] == record["novelty"]
     assert saved["contribution_plan"] == record["contribution_plan"]
+    assert saved["phase"] == "preflight"
+    assert saved["task_plan_sha256"] == research_queue.task_plan_hash(record)
+    assert saved["task_snapshot"] == record
     with pytest.raises(FileExistsError):
         new_run(tasks, "toy-one", "test-agent", destination)
 
@@ -143,12 +147,26 @@ def test_done_requires_a_traceable_pr(tmp_path):
 def complete(record):
     record["status"] = "done"
     record["completion_pr"] = "https://github.com/dovvnloading/Open-Disease/pull/14"
+    ident = record["id"]
+    report = f"docs/research-notes/{ident}.md"
+    review = f"docs/research-reviews/{ident}-completion.md"
+    content = f"Task: {ident}\nToy result.\n"
+    (research_queue.ROOT / report).write_text(content, encoding="utf-8")
+    digest = hashlib.sha256(content.encode()).hexdigest()
     record["completion"] = {
-        "report": "docs/research-notes/toy.md",
-        "review": "docs/research-reviews/toy.md",
-        "disposition": "advance", "review_kind": "separate-agent",
-        "decision_reason": "Toy measurement matched.",
+        "report": report, "review": review,
+        "disposition": "retire", "review_kind": "separate-agent",
+        "outcome": "not-evaluated",
+        "unresolved_fatal_objections": [],
+        "decision_reason": "Toy work is redundant.",
+        "acceptance_evidence": ["Toy evidence" for _ in record["acceptance"]],
     }
+    (research_queue.ROOT / review).write_text(
+        f"Task: {ident}\nReport SHA256: {digest}\n"
+        f"Plan SHA256: {research_queue.task_plan_hash(record)}\n"
+        "Disposition: retire\nOutcome: not-evaluated\nToy review.\n",
+        encoding="utf-8",
+    )
 
 
 def test_archived_tasks_remain_readable_but_cannot_run_without_novelty(tmp_path):
@@ -198,6 +216,8 @@ def test_new_tasks_cannot_opt_out_with_an_old_schema(tmp_path, status):
 def test_novelty_cannot_be_blank_even_for_blocked_work(tmp_path, field, value):
     record = task()
     record["status"] = "blocked"
+    record["blocked_reason"] = "Missing toy"
+    record["reopen_when"] = "Toy exists"
     record["novelty"][field] = value
     write(tmp_path, record)
     with pytest.raises(ValueError, match=field):
@@ -277,6 +297,7 @@ def test_first_use_shared_across_proposals_and_completed_reuse(tmp_path):
     write(tmp_path, later)
     assert len(load_tasks(tmp_path)) == 2
     first["status"] = "ready"
+    del first["completion"], first["completion_pr"]
     write(tmp_path, first)
     with pytest.raises(ValueError, match="already used in completed task"):
         load_tasks(tmp_path)
@@ -314,6 +335,8 @@ def test_completion_doi_and_supplement_cannot_label_the_same_input_new_twice(tmp
     other["sources"] = [supplement]
     for record in (first, other):
         record["novelty"]["evidence"][0]["source"] = record["sources"][0]
+        if record["status"] == "done":
+            complete(record)
         write(tmp_path, record)
     with pytest.raises(ValueError, match="bare DOI"):
         load_tasks(tmp_path)
@@ -326,7 +349,7 @@ def test_completion_doi_and_supplement_cannot_label_the_same_input_new_twice(tmp
     assert len(rows) == 2 and any("done (new)" in row for row in rows)
 
 
-def test_ready_prefers_new_evidence_inside_each_priority(tmp_path):
+def test_ready_uses_priority_not_first_use_as_proxy_for_impact(tmp_path):
     old, fresh, urgent = task("a-reuse"), task("z-new"), task("urgent")
     old["novelty"]["evidence"][0]["use"] = "reused"
     old["novelty"]["reuse_reason"] = "Resolves an incorrect measurement in the report."
@@ -335,7 +358,7 @@ def test_ready_prefers_new_evidence_inside_each_priority(tmp_path):
     old["priority"] = fresh["priority"] = "P1"
     for record in (old, fresh, urgent):
         write(tmp_path, record)
-    assert [t["id"] for t in ready_tasks(load_tasks(tmp_path))] == ["urgent", "z-new", "a-reuse"]
+    assert [t["id"] for t in ready_tasks(load_tasks(tmp_path))] == ["urgent", "a-reuse", "z-new"]
 
 
 def test_history_search_reports_aliases_canonical_ids_and_task_status(tmp_path, history):
@@ -414,4 +437,145 @@ def test_v3_cannot_complete_without_review_record(tmp_path):
     del record["completion"]
     write(tmp_path, record)
     with pytest.raises(ValueError, match="missing completion"):
+        load_tasks(tmp_path)
+
+
+def approve_design(record):
+    ident = record["id"]
+    protocol = f"docs/research-plans/{ident}.md"
+    review = f"docs/research-reviews/{ident}-design.md"
+    content = f"Task: {ident}\nFrozen toy protocol.\n"
+    (research_queue.ROOT / protocol).write_text(content, encoding="utf-8")
+    digest = hashlib.sha256(content.encode()).hexdigest()
+    (research_queue.ROOT / review).write_text(
+        f"Task: {ident}\nProtocol SHA256: {digest}\n"
+        f"Plan SHA256: {research_queue.task_plan_hash(record)}\n"
+        "Verdict: approve\nSeparate toy design review.\n", encoding="utf-8"
+    )
+    record["design"] = {"protocol": protocol, "review": review,
+                        "review_kind": "separate-agent", "protocol_commit": "a" * 40}
+
+
+def test_analysis_requires_frozen_review_but_preflight_is_possible(tmp_path):
+    record = task()
+    tasks = {record["id"]: record}
+    out = research_queue.ROOT / "results" / "analysis.json"
+    with pytest.raises(ValueError, match="frozen design"):
+        new_run(tasks, record["id"], "analyst", out, phase="analysis")
+    approve_design(record)
+    new_run(tasks, record["id"], "analyst", out, phase="analysis")
+    assert json.loads(out.read_text())["phase"] == "analysis"
+
+
+@pytest.mark.parametrize("changed", ["protocol", "endpoint", "budget", "acceptance"])
+def test_design_review_cannot_survive_unreviewed_plan_change(tmp_path, changed):
+    record = task()
+    approve_design(record)
+    if changed == "protocol":
+        (research_queue.ROOT / record["design"]["protocol"]).write_text("Task: toy-one\nChanged protocol.\n")
+    elif changed == "endpoint":
+        record["contribution_plan"]["primary_endpoint"] = "Changed endpoint"
+    elif changed == "budget":
+        record["budget"]["max_runtime_minutes"] += 1
+    else:
+        record["acceptance"].append("Changed acceptance")
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="SHA256"):
+        load_tasks(tmp_path)
+
+
+def test_completion_review_binds_exact_report_and_task(tmp_path):
+    record = task()
+    complete(record)
+    (research_queue.ROOT / record["completion"]["report"]).write_text("Task: toy-one\nChanged result.\n")
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="Report SHA256"):
+        load_tasks(tmp_path)
+    complete(record)
+    other = task("other")
+    complete(other)
+    record["completion"]["review"] = other["completion"]["review"]
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="Task: line"):
+        load_tasks(tmp_path)
+
+
+def test_completion_requires_acceptance_evidence_and_reviewed_evaluated_outcome(tmp_path):
+    record = task()
+    complete(record)
+    record["completion"]["acceptance_evidence"] = []
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="acceptance_evidence"):
+        load_tasks(tmp_path)
+    complete(record)
+    record["completion"]["outcome"] = "positive"
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="frozen design"):
+        load_tasks(tmp_path)
+
+
+def test_advance_requires_no_unresolved_fatal_objections(tmp_path):
+    record = task()
+    approve_design(record)
+    complete(record)
+    record["completion"].update(outcome="positive", disposition="advance",
+                                unresolved_fatal_objections=["Unverified independence"])
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="fatal objections"):
+        load_tasks(tmp_path)
+    record["completion"]["unresolved_fatal_objections"] = []
+    review = research_queue.ROOT / record["completion"]["review"]
+    review.write_text(review.read_text().replace("Disposition: retire", "Disposition: advance")
+                      .replace("Outcome: not-evaluated", "Outcome: positive"))
+    write(tmp_path, record)
+    assert load_tasks(tmp_path)["toy-one"]["status"] == "done"
+
+
+def test_blocked_and_deferred_require_explicit_reasons(tmp_path):
+    record = task()
+    record["status"] = "blocked"
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="blocked_reason"):
+        load_tasks(tmp_path)
+    record["blocked_reason"] = "Missing source"
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="reopen_when"):
+        load_tasks(tmp_path)
+    record["status"] = "deferred"
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="deferred_reason"):
+        load_tasks(tmp_path)
+    record["deferred_reason"] = "Not selected"
+    write(tmp_path, record)
+    assert not ready_tasks(load_tasks(tmp_path))
+
+
+def test_portfolio_does_not_autopromote_or_allow_unselected_work(tmp_path):
+    first, second = task(), task("second")
+    second["priority"] = "P1"
+    path = tmp_path / "portfolio.json"
+    path.write_text(json.dumps({"active_program": "test", "flagship": "toy-one", "supporting_tasks": []}))
+    for record in (first, second):
+        write(tmp_path, record)
+    with pytest.raises(ValueError, match="outside selected portfolio"):
+        research_queue.load_portfolio(load_tasks(tmp_path), path)
+    second.update(status="deferred", deferred_reason="Await portfolio decision")
+    write(tmp_path, second)
+    tasks = load_tasks(tmp_path)
+    portfolio = research_queue.load_portfolio(tasks, path)
+    assert [x["id"] for x in ready_tasks(tasks, portfolio)] == ["toy-one"]
+    with pytest.raises(ValueError, match="not ready"):
+        new_run(tasks, "second", "agent", research_queue.ROOT / "results" / "run.json", portfolio)
+    complete(first)
+    write(tmp_path, first)
+    tasks = load_tasks(tmp_path)
+    assert not ready_tasks(tasks, research_queue.load_portfolio(tasks, path))
+
+
+def test_completed_task_cannot_skip_dependencies(tmp_path):
+    first, second = task(), task("second", ["toy-one"])
+    complete(second)
+    for record in (first, second):
+        write(tmp_path, record)
+    with pytest.raises(ValueError, match="unfinished dependencies"):
         load_tasks(tmp_path)
