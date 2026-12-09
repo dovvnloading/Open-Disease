@@ -19,6 +19,10 @@ def history(tmp_path, monkeypatch):
     report = repo / "docs" / "previous.md"
     report.parent.mkdir(parents=True)
     report.write_text("Prior analysis")
+    for directory in ("research-notes", "research-reviews"):
+        folder = repo / "docs" / directory
+        folder.mkdir()
+        (folder / "toy.md").write_text("Toy result or review")
     path = repo / "evidence-history.json"
     path.write_text(json.dumps({
         "legacy_tasks": ["old-task", "finished-task"],
@@ -34,7 +38,7 @@ def history(tmp_path, monkeypatch):
 def task(ident="toy-one", deps=None):
     source = f"https://example.org/{ident}"
     return {
-        "schema_version": 2, "id": ident, "title": "Toy task", "program": "test",
+        "schema_version": 3, "id": ident, "title": "Toy task", "program": "test",
         "priority": "P0", "status": "ready",
         "issue_url": "https://github.com/dovvnloading/Open-Disease/issues/15",
         "question": "Can we verify this toy?", "scope": "Synthetic only",
@@ -44,6 +48,15 @@ def task(ident="toy-one", deps=None):
             "contribution": "A second toy source checks the direction.",
             "falsifier": "A reversed result would contradict the hypothesis.",
             "evidence": [{"study_id": ident, "source": source, "use": "new"}],
+        },
+        "contribution_plan": {
+            "track": "evidence-integrity", "beneficiary": "Toy researcher",
+            "decision": "Use the toy measurement or not",
+            "primary_endpoint": "Difference in toy scores",
+            "feasibility": "One toy record",
+            "artifact": "Toy report and code",
+            "review_plan": "Separate agent checks assumptions",
+            "stop_rule": "Stop if toy is missing",
         },
         "sources": [source], "steps": ["Run toy"],
         "deliverables": ["Toy report"], "acceptance": ["No real data"],
@@ -62,8 +75,7 @@ def test_ready_depends_on_completed_tasks(tmp_path):
     tasks = load_tasks(tmp_path)
     assert [x["id"] for x in ready_tasks(tasks)] == ["toy-one"]
     first = task()
-    first["status"] = "done"
-    first["completion_pr"] = "https://github.com/dovvnloading/Open-Disease/pull/14"
+    complete(first)
     write(tmp_path, first)
     assert [x["id"] for x in ready_tasks(load_tasks(tmp_path))] == ["toy-two"]
 
@@ -111,13 +123,15 @@ def test_new_run_creates_unpublished_provenance_stub(tmp_path, monkeypatch):
     assert saved["status"] == "in_progress"
     assert saved["clinical_use"] is False
     assert saved["novelty"] == record["novelty"]
+    assert saved["contribution_plan"] == record["contribution_plan"]
     with pytest.raises(FileExistsError):
         new_run(tasks, "toy-one", "test-agent", destination)
 
 
 def test_done_requires_a_traceable_pr(tmp_path):
     completed = task()
-    completed["status"] = "done"
+    complete(completed)
+    del completed["completion_pr"]
     write(tmp_path, completed)
     with pytest.raises(ValueError, match="completion_pr"):
         load_tasks(tmp_path)
@@ -129,6 +143,12 @@ def test_done_requires_a_traceable_pr(tmp_path):
 def complete(record):
     record["status"] = "done"
     record["completion_pr"] = "https://github.com/dovvnloading/Open-Disease/pull/14"
+    record["completion"] = {
+        "report": "docs/research-notes/toy.md",
+        "review": "docs/research-reviews/toy.md",
+        "disposition": "advance", "review_kind": "separate-agent",
+        "decision_reason": "Toy measurement matched.",
+    }
 
 
 def test_archived_tasks_remain_readable_but_cannot_run_without_novelty(tmp_path):
@@ -168,7 +188,7 @@ def test_new_tasks_cannot_opt_out_with_an_old_schema(tmp_path, status):
     complete(record)
     record.update(schema_version=1, status=status)
     write(tmp_path, record)
-    with pytest.raises(ValueError, match="schema_version 2"):
+    with pytest.raises(ValueError, match="schema_version 3"):
         load_tasks(tmp_path)
 
 
@@ -337,3 +357,61 @@ def test_history_search_reports_aliases_canonical_ids_and_task_status(tmp_path, 
     ]:
         assert research_queue.history_lines(alternate, tasks, names) == research_queue.history_lines("Ali", tasks, names)
     assert research_queue.history_lines("unlisted", tasks, names) == []
+
+
+@pytest.mark.parametrize("field", ["track", *research_queue.PLAN_FIELDS])
+def test_v3_requires_contribution_fields(tmp_path, field):
+    record = task()
+    del record["contribution_plan"][field]
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match=field):
+        load_tasks(tmp_path)
+
+
+@pytest.mark.parametrize("status", ["ready", "blocked", "done"])
+def test_unregistered_v2_is_not_accepted(tmp_path, status):
+    record = task()
+    complete(record)
+    record.update(schema_version=2, status=status)
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="schema_version 3"):
+        load_tasks(tmp_path)
+
+
+def test_archived_v2_only_allowed_at_frozen_status(tmp_path):
+    record = task("outflow-obstruction-endometriosis")
+    complete(record)
+    record["schema_version"] = 2
+    del record["contribution_plan"], record["completion"]
+    write(tmp_path, record)
+    assert not ready_tasks(load_tasks(tmp_path))
+    record["status"] = "ready"
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="schema_version 3"):
+        load_tasks(tmp_path)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("report", "docs/research-notes/missing.md"),
+    ("review", "../outside.md"),
+    ("review", "docs/research-notes/toy.md"),
+    ("review_kind", "self-certified"),
+    ("disposition", "cured"),
+    ("decision_reason", " "),
+])
+def test_v3_completion_requires_real_artifact_paths_and_decision(tmp_path, field, value):
+    record = task()
+    complete(record)
+    record["completion"][field] = value
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match=field):
+        load_tasks(tmp_path)
+
+
+def test_v3_cannot_complete_without_review_record(tmp_path):
+    record = task()
+    complete(record)
+    del record["completion"]
+    write(tmp_path, record)
+    with pytest.raises(ValueError, match="missing completion"):
+        load_tasks(tmp_path)

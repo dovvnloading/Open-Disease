@@ -1,11 +1,39 @@
-# Research roadmap: compute-first, evidence-first
+# Research roadmap: contribution-first, evidence-first
 
-## Current priorities
+## Active program and sequencing
 
-1. Test whether the evidence for higher MMP2 in endometriosis also supports higher **enzyme activity in peritoneal fluid**. A protein measurement alone cannot answer that question. Record how the conclusion changes when restricted to assays that can measure MMP2 activity in the presence of endogenous inhibitors. [MMP2 task](../research/tasks/peritoneal-mmp2-activity.json)
-2. The [completed anatomical comparison](research-notes/OUTFLOW_OBSTRUCTION_ENDOMETRIOSIS_2026-11-23.md) quantified how many missed diagnoses would explain the two observed differences. The remaining question requires evidence on how consistently women in each anatomical group were examined for endometriosis. The published counts cannot establish that.
+Endometriosis is the sole active disease. Do not expand to another disease or build general-purpose infrastructure unless the operator explicitly changes the portfolio. All historical reports remain evidence with their original limitations. The [contribution standard](CONTRIBUTION_STANDARD.md) applies to new work.
 
-For the next proposal, identify what the primary sources already established, which observation the project can add, and which finding would change the decision. Check the study history before selecting evidence. Reuse needs a specific scientific justification, including for a different analysis of the same donors. [Task selection and review](AGENT_WORKFLOW.md#what-would-this-task-add)
+### P0 — Resolve the existing classifier audit's marginal contribution
+
+- [ ] Execute [matrisome-audit-reconciliation](../research/tasks/matrisome-audit-reconciliation.json). Compare the November 15 Open-Disease audit with Cook et al.'s [original study](https://doi.org/10.1007/s43032-023-01359-w) and Krikun and Alkhateeb's [November 17 preprint](https://doi.org/10.64898/2026.11.15.26368137). Do not assume additional matches, priority or misconduct from dates or counts alone.
+- [ ] Produce the source-linked reconciliation, aggregate comparison, rerun/verification status, and a separate skeptical review. Choose advance, revise, retire or inconclusive.
+- [ ] If a consequential, original, independently checkable delta survives, prepare a versioned research brief and reproducibility package; propose specific external methodological review to the operator. If it does not, cite the independent work, retain the verified results and explicitly retire or narrow the standalone novelty claim.
+
+Exit: a reviewed decision and usable package or a documented reason not to advance. The goal is not necessarily a paper on this particular classifier.
+
+### Next flagship candidate — systematic biomarker validation
+
+Only after the P0 decision, propose a bounded, preregistered study of published endometriosis molecular classifiers. Define search databases, exact search strings, cutoff dates, inclusion criteria, screening/exclusion log, unit (paper/model/validation claim), primary risk-of-bias and reproducibility endpoints, applicable baseline and uncertainty, and maximum compute. Check existing systematic reviews and the new preprint. Establish whether enough genuinely independent, eligible data are available before promising corrected performance estimates. Separate assessment of published claims from any model reanalysis. Do not rerun models using contaminated cohorts and call them external validation. Promote this candidate to a new P0 v3 task only if review finds an identifiable unmet need and feasible evidence.
+
+### Research resource candidate — provenance-aware cohort registry
+
+Derive a small versioned aggregate registry and reusable validation utility from the flagship evidence, not a speculative website. Compare existing EndometDB, other endometriosis resources and duplicate-detection tools (including doppelgangR). Define researcher use case, study/accession aliases, recruitment provenance, platform, phase/tissue/control metadata, relationship types (measurement reuse, shared cohort, suspected overlap, unknown independence), evidence locator and confidence. Release only lawful, non-identifying aggregate metadata; never publish sample-level crosswalks. Require documented inputs and outputs, synthetic positive/negative fixtures, an independently checked real aggregate example, pinned version and usage instructions. No GUI or generic platform before a working utility clears this gate.
+
+### Biological discovery — test competing explanations
+
+The long-term objective remains original disease biology. The normal-peritoneum study motivates a comparison that separates normal tissue/anatomical differences, cell composition and disease-associated change. Existing audited cohorts do not yet qualify for the full three-arm design. Reopen only after a source and preflight establish pathology, comparable pelvic sites and adequate donor/run support, or a prospectively justified orthogonal design with genuinely discriminating evidence. Integrate human genetics and independent functional/protein measurements when they bear on the same mechanism; never equate association with causation.
+
+The [MMP2 activity task](../research/tasks/peritoneal-mmp2-activity.json) is preserved at P2; its dependency on the P0 reconciliation is portfolio sequencing, not biological dependence. The [completed outflow obstruction comparison](research-notes/OUTFLOW_OBSTRUCTION_ENDOMETRIOSIS_2026-11-23.md) is not reopened without new ascertainment evidence. The original FOSB reproduction remains blocked. If a P0 task is blocked, document the exact condition for reopening and ask the operator to select a replacement; do not weaken criteria.
+
+## Release milestones (gates, not deadlines)
+
+1. Reconciliation and decision package; no novelty claim beyond verified evidence.
+2. One approved, feasible next flagship protocol or tested reusable resource; stop if redundant.
+3. Execute and review one complete study, including negative findings, with a public-safe reproducibility package.
+4. If warranted, prepare a manuscript or research resource release and a proposed external review/reproduction plan. Operator approval is required for external publication or outreach. Record actual DOI, publication status, independent reproduction and use only when verified.
+
+Measure progress by consequential results and independently usable artifacts, then actual external scrutiny and uptake—not number of notes, tasks or models.
 
 ## Completed expression screen
 

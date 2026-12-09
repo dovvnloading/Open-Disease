@@ -15,6 +15,15 @@ ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 STATES = {"ready", "blocked", "done"}
 PRIORITIES = {"P0", "P1", "P2"}
 NETWORK = {"none", "public-opt-in"}
+# Completed v2 records retain their original schema; new/reactivated work is v3.
+ARCHIVED_V2 = {"outflow-obstruction-endometriosis": "done"}
+TRACKS = {"evidence-integrity", "research-resource", "biological-discovery"}
+DISPOSITIONS = {"advance", "revise", "retire", "inconclusive"}
+REVIEW_KINDS = {"separate-agent", "operator", "external-human"}
+PLAN_FIELDS = (
+    "beneficiary", "decision", "primary_endpoint", "feasibility",
+    "artifact", "review_plan", "stop_rule",
+)
 GEO_ID = re.compile(r"(?<![a-z0-9])GSE[0-9]+(?![a-z0-9])", re.I)
 ARRAYEXPRESS_ID = re.compile(r"(?<![a-z0-9])E-[A-Z]+-[0-9]+(?![a-z0-9])", re.I)
 
@@ -181,6 +190,41 @@ def history_lines(query: str, tasks: dict[str, dict], by_name: dict[str, dict]) 
     return lines
 
 
+def validate_contribution(task: dict) -> None:
+    """Check declared contribution and review artifacts, not scientific truth."""
+    ident = task["id"]
+    plan = task.get("contribution_plan")
+    if not isinstance(plan, dict):
+        raise ValueError(f"{ident}: missing contribution_plan")
+    if not isinstance(plan.get("track"), str) or plan["track"] not in TRACKS:
+        raise ValueError(f"{ident}: invalid contribution_plan.track")
+    for field in PLAN_FIELDS:
+        if not nonblank(plan.get(field)):
+            raise ValueError(f"{ident}: missing contribution_plan.{field}")
+    if task["status"] != "done":
+        return
+    completion = task.get("completion")
+    if not isinstance(completion, dict):
+        raise ValueError(f"{ident}: missing completion decision and review")
+    if not isinstance(completion.get("disposition"), str) or completion["disposition"] not in DISPOSITIONS:
+        raise ValueError(f"{ident}: invalid completion.disposition")
+    if not isinstance(completion.get("review_kind"), str) or completion["review_kind"] not in REVIEW_KINDS:
+        raise ValueError(f"{ident}: invalid completion.review_kind")
+    for field, directory in (("report", "research-notes"), ("review", "research-reviews")):
+        value = completion.get(field)
+        if not nonblank(value):
+            raise ValueError(f"{ident}: missing completion.{field}")
+        path = Path(value)
+        folder = (ROOT / "docs" / directory).resolve()
+        if (path.is_absolute() or ".." in path.parts
+                or path.parts[:2] != ("docs", directory) or path.suffix != ".md"
+                or not (ROOT / path).resolve().is_relative_to(folder)
+                or not (ROOT / path).is_file()):
+            raise ValueError(f"{ident}: completion.{field} must be an existing Markdown file under docs/{directory}/")
+    if not nonblank(completion.get("decision_reason")):
+        raise ValueError(f"{ident}: missing completion.decision_reason")
+
+
 def load_tasks(directory: Path = TASK_DIR, history_path: Path | None = None) -> dict[str, dict]:
     """Validate all task records, references, and dependency cycles."""
     legacy, by_name = load_history(HISTORY if history_path is None else history_path)
@@ -191,8 +235,8 @@ def load_tasks(directory: Path = TASK_DIR, history_path: Path | None = None) -> 
     for path in files:
         task = json.loads(path.read_text(encoding="utf-8"))
         if (not isinstance(task, dict) or type(task.get("schema_version")) is not int
-                or task["schema_version"] not in (1, 2)):
-            raise ValueError(f"{path}: expected task schema_version 2 or an archived version 1")
+                or task["schema_version"] not in (1, 2, 3)):
+            raise ValueError(f"{path}: expected task schema_version 3 or an archived version 1 or 2")
         ident = task.get("id")
         if not isinstance(ident, str) or not ID.fullmatch(ident) or path.name != ident + ".json":
             raise ValueError(f"{path}: invalid task id or filename")
@@ -206,7 +250,9 @@ def load_tasks(directory: Path = TASK_DIR, history_path: Path | None = None) -> 
         if task.get("status") not in STATES or task.get("priority") not in PRIORITIES:
             raise ValueError(f"{ident}: invalid status or priority")
         if task["schema_version"] == 1 and legacy.get(ident) != task["status"]:
-            raise ValueError(f"{ident}: new, reactivated or changed-status tasks require schema_version 2 and novelty")
+            raise ValueError(f"{ident}: new, reactivated or changed-status tasks require schema_version 3 and contribution plan")
+        if task["schema_version"] == 2 and ARCHIVED_V2.get(ident) != task["status"]:
+            raise ValueError(f"{ident}: new, reactivated or changed-status tasks require schema_version 3 and contribution plan")
         if task["status"] == "done":
             completed_in = task.get("completion_pr")
             if not isinstance(completed_in, str) or not re.fullmatch(
@@ -230,6 +276,8 @@ def load_tasks(directory: Path = TASK_DIR, history_path: Path | None = None) -> 
                 raise ValueError(f"{ident}: invalid budget {key}")
         if budget["network"] == "none" and budget["max_download_mb"]:
             raise ValueError(f"{ident}: offline task must have zero download budget")
+        if task["schema_version"] == 3:
+            validate_contribution(task)
         tasks[ident] = task
 
     visited: set[str] = set()
@@ -261,7 +309,7 @@ def ready_tasks(tasks: dict[str, dict]) -> list[dict]:
 
     return sorted(
         (task for task in tasks.values()
-         if task["status"] == "ready" and task["schema_version"] == 2
+         if task["status"] == "ready" and task["schema_version"] == 3
          and all(tasks[dep]["status"] == "done" for dep in task["dependencies"])),
         key=order,
     )
@@ -282,6 +330,7 @@ def new_run(tasks: dict[str, dict], task_id: str, agent: str, out: Path) -> Path
         "schema_version": 1, "task_id": task_id, "status": "in_progress",
         "agent": agent, "started_utc": now, "finished_utc": None,
         "novelty": tasks[task_id]["novelty"],
+        "contribution_plan": tasks[task_id]["contribution_plan"],
         "code_commit": None, "reproduce_commands": [], "seed": None,
         "inputs": [], "outputs": [], "checks": [],
         "compute": {"runtime_seconds": None, "peak_ram_mb": None, "download_bytes": 0},

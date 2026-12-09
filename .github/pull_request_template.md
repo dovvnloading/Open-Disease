@@ -1,24 +1,36 @@
-## Task and question
+## Task and decision
 
-Task ID / issue: 
-Question and the preplanned outcome to test:
+Task ID / issue:
+Track / flagship milestone:
+Closest published and project work (with links):
+Researcher/use case and decision this result changes:
+Frozen protocol commit, primary endpoint, and any retrospective amendments:
 
-For research PRs, link the closest prior result and the primary evidence. Which cohorts, specimens or experiments are new to the project? Where evidence was reused, what decision required it?
+For research PRs, link the contribution plan, evidence inputs, independence checks and justified reuse. For software-only changes, identify the concrete bug or evidentiary bottleneck; mark research-only fields not applicable.
 
 ## Evidence and execution
 
 - Evidence level: `software-only` / `source-audit` / `exploratory-computation` / `independent-replication` / `experimental-validation`
-- Primary source links, releases, data rights and obtained checksums:
-- Exact commands, versions, commit and random seeds:
-- Actual tests/compute run (passes, failures, skipped, time/RAM):
-- Controls, exclusions, sample unit and multiplicity (if applicable):
+- Primary source links, releases, rights, obtained checksums:
+- Exact commands, versions, commit, seed:
+- Actual tests/compute (passes, failures, skipped, time/RAM):
+- Unit, controls, exclusions, uncertainty, multiplicity, confounders:
+- New versus already-known outcomes; limitations of independence or preprocessing:
 
-## Outcomes and limits
+## Result and contribution
 
-What worked, failed, contradicted, remained unknown or was blocked? What was not independently validated? Are outputs safe to publish?
+Report path (public-safe):
+Main result, denominator, uncertainty and alternative explanations:
+What is genuinely added beyond closest prior work, or why nothing is added:
+Which decision changes? Compare with the frozen falsifier.
+What was not established? Identify the next discriminating observation.
 
-Compare the result with the task's prediction and falsifier. State which biological explanation gained or lost support, or why the data could not distinguish them. Identify the independent observation that would resolve the remaining uncertainty.
+## Review and disposition
 
-## Acceptance and next step
+Separate critical-review record (reviewer role, scope, actual reruns, objections, responses):
+Disposition: advance / revise / retire / inconclusive:
+Reason, acceptance checks passed/not met, and remaining blocker:
+Completion PR link and v3 completion fields (if marking done):
+Release status: internal report / citable-release candidate / externally reviewed or submitted (with evidence):
 
-Which task acceptance checks passed; which didn't? Next bounded task or blocker. No personal/sample-level data, clinical claims or outreach.
+No sample-level data, fabricated evidence, clinical claims, automatic outreach or external submission. Internal agent checks are not independent scientific replication. For a blocked task, state why and what would reopen it; do not mark it done to unlock dependencies.
