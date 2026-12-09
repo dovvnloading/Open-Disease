@@ -4,7 +4,7 @@
   "title": "Reconcile physical scan audit with independent classifier reassessment",
   "program": "endometriosis",
   "priority": "P0",
-  "status": "ready",
+  "status": "blocked",
   "issue_url": "https://github.com/dovvnloading/Open-Disease/issues/45",
   "question": "What verifiable methodological evidence does Open-Disease add beyond the independent November 17 preprint on the same published classifier?",
   "scope": "Reconcile public articles, released code, aggregate results and permitted raw CEL measurements. No patient identity linkage, new clinical claims or assumption of priority. Published outcomes are already known; this is retrospective audit work.",
@@ -91,5 +91,7 @@
     "max_ram_gb": 4,
     "network": "public-opt-in",
     "max_download_mb": 1000
-  }
+  },
+  "blocked_reason": "Bounded preflight completed: full independent preprint methods/supplements and exact comparison membership remain inaccessible; no authorized local complete GEO inputs or full-data parser verification were available. The synthetic pair comparator passes controls but is not a human-data result. No separate design approval exists.",
+  "reopen_when": "Obtain the full preprint and supplements (or a separately reviewed, explicitly narrower claim that does not require unavailable information); verify legitimate local GEO input access, actual source sizes, platform and candidate mapping within budget; establish independent complete-parser checks and separately approve the frozen design before opening additional target measurements. See docs/research-notes/MATRISOME_RECONCILIATION_PREFLIGHT_2026-12-09.md."
 }
